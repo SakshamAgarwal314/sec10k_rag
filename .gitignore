@@ -6,6 +6,8 @@
 # Downloaded SEC filings
 data/raw/*
 !data/raw/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
 
 # Python
 __pycache__/
@@ -33,4 +35,3 @@ AGENTS.md
 CLAUDE.md
 *_codex_*.md
 *.prompt.md
-

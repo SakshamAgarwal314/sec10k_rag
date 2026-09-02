@@ -5,9 +5,9 @@ to dig through and I want to reduce that friction.
 
 ## Current status
 
-Phase 1: SEC ingestion. The project currently resolves a stock ticker to an SEC
-CIK, finds the company's latest 10-K, and downloads the filing with its source
-metadata.
+Phase 2: filing parsing. The project resolves a stock ticker to an SEC CIK,
+downloads and caches the latest 10-K, then extracts selected filing sections into
+structured JSON.
 
 ## Long-term goal
 
@@ -53,3 +53,25 @@ The filing is saved beneath `data/raw/<TICKER>/<REPORT_YEAR>/10k.html`, with a
 neighboring `metadata.json` that records the filing dates, accession number,
 primary document, and source URLs. Running the command again checks the SEC for
 the latest filing and reuses the local file when it is already cached.
+
+## Parse a downloaded filing
+
+Parsing uses only local files downloaded during Phase 1; it does not make SEC
+network requests. By default, the newest locally available report year is used:
+
+```bash
+python scripts/parse_10k.py AMZN
+python scripts/parse_10k.py MSFT
+```
+
+Select a specific report year or replace cached parsed output with:
+
+```bash
+python scripts/parse_10k.py AMZN --year 2025
+python scripts/parse_10k.py AMZN --year 2025 --force
+```
+
+The parser extracts Item 1 (Business), Item 1A (Risk Factors), and Item 7
+(Management's Discussion and Analysis). Results are saved to
+`data/processed/<TICKER>/<REPORT_YEAR>/sections.json` with the source filing
+metadata needed for later retrieval and citations.
