@@ -1,5 +1,8 @@
 # SEC 10-K Financial Research RAG
 
+A RAG system for SEC 10-K filings, built because financial documents are a pain
+to dig through and I want to reduce that friction.
+
 ## Current status
 
 Phase 1: SEC ingestion. The project currently resolves a stock ticker to an SEC
@@ -50,4 +53,3 @@ The filing is saved beneath `data/raw/<TICKER>/<REPORT_YEAR>/10k.html`, with a
 neighboring `metadata.json` that records the filing dates, accession number,
 primary document, and source URLs. Running the command again checks the SEC for
 the latest filing and reuses the local file when it is already cached.
-
