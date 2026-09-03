@@ -10,6 +10,8 @@ data/processed/*
 !data/processed/.gitkeep
 data/chunks/*
 !data/chunks/.gitkeep
+data/indexes/*
+!data/indexes/.gitkeep
 
 # Python
 __pycache__/

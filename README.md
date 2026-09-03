@@ -5,9 +5,9 @@ to dig through and I want to reduce that friction.
 
 ## Current status
 
-Phase 3: text chunking. The project resolves a stock ticker to an SEC CIK,
-downloads and caches the latest 10-K, extracts selected filing sections, and
-turns those sections into retrieval-ready chunks.
+Phase 4: local semantic retrieval. The project resolves a stock ticker to an
+SEC CIK, downloads and parses the latest 10-K, creates retrieval-ready chunks,
+embeds them locally, and searches them without a paid API.
 
 ## Long-term goal
 
@@ -79,7 +79,7 @@ metadata needed for later retrieval and citations.
 ## Chunk parsed sections
 
 Chunking is entirely local and keeps text within its original 10-K section. The
-default strategy targets 500 words per chunk with 75 words of overlap and prefers
+default strategy targets 300 words per chunk with 50 words of overlap and prefers
 to end chunks at paragraph boundaries:
 
 ```bash
@@ -92,9 +92,51 @@ output with:
 
 ```bash
 python scripts/chunk_10k.py AMZN --year 2025
-python scripts/chunk_10k.py AMZN --chunk-size 500 --overlap 75 --force
+python scripts/chunk_10k.py AMZN --chunk-size 300 --overlap 50 --force
 ```
 
 Results are saved to `data/chunks/<TICKER>/<REPORT_YEAR>/chunks.json`. Every
 chunk has a deterministic ID plus its ticker, report year, section, and source
 filing URL for later retrieval and citation work.
+
+## Build a local search index
+
+Embeddings use the MIT-licensed `BAAI/bge-small-en-v1.5` model through Sentence
+Transformers. No OpenAI key or paid embedding API is needed. The first run
+downloads the model from Hugging Face; later runs use the locally cached copy.
+
+If you created chunks using the old 500-word default, regenerate them first so
+they fit the model's 512-token input limit:
+
+```bash
+python scripts/chunk_10k.py AMZN --force
+python scripts/chunk_10k.py MSFT --force
+```
+
+Then build an index for each filing:
+
+```bash
+python scripts/build_index.py AMZN
+python scripts/build_index.py MSFT
+```
+
+Indexes are saved beneath `data/indexes/<TICKER>/<REPORT_YEAR>/` and ignored by
+Git. A compatible existing index is reused unless `--force` is supplied.
+
+## Search the filings
+
+Search one company:
+
+```bash
+python scripts/search_10k.py "What AI-related risks does Amazon discuss?" --ticker AMZN
+```
+
+Search multiple companies or restrict results to a filing section:
+
+```bash
+python scripts/search_10k.py "What competitive risks are discussed?" --ticker AMZN --ticker MSFT
+python scripts/search_10k.py "What could disrupt operations?" --ticker AMZN --item 1A --top-k 3
+```
+
+The command returns ranked source passages with their chunk IDs and original SEC
+filing URLs. It does not generate a narrative answer yet.

@@ -13,8 +13,8 @@ from typing import Any
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
 PROCESSED_DATA_ROOT = PROJECT_ROOT / "data" / "processed"
 CHUNK_DATA_ROOT = PROJECT_ROOT / "data" / "chunks"
-DEFAULT_CHUNK_SIZE = 500
-DEFAULT_OVERLAP = 75
+DEFAULT_CHUNK_SIZE = 300
+DEFAULT_OVERLAP = 50
 MIN_BOUNDARY_RATIO = 0.6
 
 
@@ -387,4 +387,3 @@ def chunk_10k(
     _write_output(output_path, filing, source_path, chunks, chunk_size, overlap)
     _print_summary(normalized_ticker, selected_year, output_path, chunks)
     return output_path
-
