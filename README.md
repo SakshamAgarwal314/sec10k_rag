@@ -5,9 +5,9 @@ to dig through and I want to reduce that friction.
 
 ## Current status
 
-Phase 2: filing parsing. The project resolves a stock ticker to an SEC CIK,
-downloads and caches the latest 10-K, then extracts selected filing sections into
-structured JSON.
+Phase 3: text chunking. The project resolves a stock ticker to an SEC CIK,
+downloads and caches the latest 10-K, extracts selected filing sections, and
+turns those sections into retrieval-ready chunks.
 
 ## Long-term goal
 
@@ -75,3 +75,26 @@ The parser extracts Item 1 (Business), Item 1A (Risk Factors), and Item 7
 (Management's Discussion and Analysis). Results are saved to
 `data/processed/<TICKER>/<REPORT_YEAR>/sections.json` with the source filing
 metadata needed for later retrieval and citations.
+
+## Chunk parsed sections
+
+Chunking is entirely local and keeps text within its original 10-K section. The
+default strategy targets 500 words per chunk with 75 words of overlap and prefers
+to end chunks at paragraph boundaries:
+
+```bash
+python scripts/chunk_10k.py AMZN
+python scripts/chunk_10k.py MSFT
+```
+
+Select a report year, change the chunk settings, or replace matching cached
+output with:
+
+```bash
+python scripts/chunk_10k.py AMZN --year 2025
+python scripts/chunk_10k.py AMZN --chunk-size 500 --overlap 75 --force
+```
+
+Results are saved to `data/chunks/<TICKER>/<REPORT_YEAR>/chunks.json`. Every
+chunk has a deterministic ID plus its ticker, report year, section, and source
+filing URL for later retrieval and citation work.
