@@ -1,7 +1,7 @@
 # SEC 10-K Financial Research RAG
 
 A RAG system for SEC 10-K filings, built because financial documents are a pain
-to dig through and I want to reduce that friction.
+to dig through and I want to reduce that friction. [CURRENTLY IN PROGRESS AGAIN.. LOST ACCESS TO $100 FABLE 5 CREDITS :< ] 
 
 ## Current status
 
