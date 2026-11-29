@@ -5,9 +5,9 @@ to dig through and I want to reduce that friction. [CURRENTLY IN PROGRESS AGAIN.
 
 ## Current status
 
-Phase 4: local semantic retrieval. The project resolves a stock ticker to an
-SEC CIK, downloads and parses the latest 10-K, creates retrieval-ready chunks,
-embeds them locally, and searches them without a paid API.
+Phase 5: local grounded answers. The project resolves a stock ticker to an SEC
+CIK, downloads and parses the latest 10-K, creates retrieval-ready chunks,
+searches them, and generates cited answers without a paid API.
 
 ## Long-term goal
 
@@ -139,4 +139,52 @@ python scripts/search_10k.py "What could disrupt operations?" --ticker AMZN --it
 ```
 
 The command returns ranked source passages with their chunk IDs and original SEC
-filing URLs. It does not generate a narrative answer yet.
+filing URLs.
+
+## Ask a grounded question
+
+Answer generation uses the local `Qwen/Qwen2.5-1.5B-Instruct` model. The first
+question downloads the model from Hugging Face; later questions load it from the
+local cache. Retrieved passages and questions are not sent to an external API.
+
+```bash
+python scripts/ask_10k.py "What cybersecurity risks does Microsoft disclose?" \
+  --ticker MSFT --item 1A
+```
+
+You can repeat `--ticker` for a cross-company question or use `--year`, `--item`,
+`--top-k`, and `--max-new-tokens` to control retrieval and generation. Answers
+are restricted to the retrieved passages and use bracketed citations that map to
+the SEC sources printed below the answer. Generated answers must pass citation,
+question-relevance, source-support, and numeric-safety checks. When a generated
+answer does not pass those checks, the command returns directly extracted filing
+evidence with citations instead of presenting an unsupported synthesis.
+
+## Evaluate retrieval
+
+The repository includes a 50-question bank with manually selected gold chunks
+for Amazon, Microsoft, and cross-company searches. Run the baseline evaluation:
+
+```bash
+python scripts/evaluate_retrieval.py
+```
+
+The report includes Hit@5, macro and micro Recall@5, mean reciprocal rank, and
+cross-company coverage. Detailed per-question rankings are saved beneath
+`evals/results/` for error analysis.
+
+## Run the local web interface
+
+Start the FastAPI backend and responsive research interface:
+
+```bash
+python scripts/run_web.py
+```
+
+Open `http://127.0.0.1:8000` in a browser. Enter submits a question and
+Shift+Enter adds a new line. The interface presents a grounded answer followed
+by expandable citations, with ticker and section filters and links to the
+original SEC filings. The backend and models run locally; the interface does
+not send filing text or questions to a paid API.
+
+Interactive API documentation is available at `http://127.0.0.1:8000/docs`.

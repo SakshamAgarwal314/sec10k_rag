@@ -1,0 +1,511 @@
+{
+  "schema_version": 1,
+  "name": "sec-10k-rag-retrieval-v1",
+  "description": "Fifty manually curated retrieval questions for the AMZN 2025 and MSFT 2026 10-K indexes.",
+  "chunking": {
+    "chunk_size_words": 300,
+    "overlap_words": 50
+  },
+  "questions": [
+    {
+      "id": "amzn-001",
+      "question": "What are Amazon's three reportable business segments?",
+      "tickers": ["AMZN"],
+      "report_year": 2025,
+      "item": "1",
+      "category": "business",
+      "difficulty": "easy",
+      "gold_chunk_ids": ["AMZN-2025-item-1-0002"]
+    },
+    {
+      "id": "amzn-002",
+      "question": "How does Amazon earn revenue from third-party seller programs?",
+      "tickers": ["AMZN"],
+      "report_year": 2025,
+      "item": "1",
+      "category": "business",
+      "difficulty": "easy",
+      "gold_chunk_ids": ["AMZN-2025-item-1-0002", "AMZN-2025-item-1-0003"]
+    },
+    {
+      "id": "amzn-003",
+      "question": "What technology services does AWS offer developers and enterprises?",
+      "tickers": ["AMZN"],
+      "report_year": 2025,
+      "item": "1",
+      "category": "business",
+      "difficulty": "easy",
+      "gold_chunk_ids": ["AMZN-2025-item-1-0003"]
+    },
+    {
+      "id": "amzn-004",
+      "question": "What factors does Amazon identify as most important for competing in retail and seller services?",
+      "tickers": ["AMZN"],
+      "report_year": 2025,
+      "item": "1",
+      "category": "business",
+      "difficulty": "medium",
+      "gold_chunk_ids": ["AMZN-2025-item-1-0004"]
+    },
+    {
+      "id": "amzn-005",
+      "question": "How does seasonality affect Amazon's sales volume?",
+      "tickers": ["AMZN"],
+      "report_year": 2025,
+      "item": "1",
+      "category": "business",
+      "difficulty": "easy",
+      "gold_chunk_ids": ["AMZN-2025-item-1-0005"]
+    },
+    {
+      "id": "amzn-006",
+      "question": "How could intense competition negatively affect Amazon's business?",
+      "tickers": ["AMZN"],
+      "report_year": 2025,
+      "item": "1A",
+      "category": "risk",
+      "difficulty": "medium",
+      "gold_chunk_ids": ["AMZN-2025-item-1a-0002", "AMZN-2025-item-1a-0003"]
+    },
+    {
+      "id": "amzn-007",
+      "question": "What disadvantages and regulatory challenges does Amazon face in international markets?",
+      "tickers": ["AMZN"],
+      "report_year": 2025,
+      "item": "1A",
+      "category": "risk",
+      "difficulty": "medium",
+      "gold_chunk_ids": ["AMZN-2025-item-1a-0005", "AMZN-2025-item-1a-0006"]
+    },
+    {
+      "id": "amzn-008",
+      "question": "Which trade, geopolitical, and cybersecurity issues could disrupt Amazon's supply chain?",
+      "tickers": ["AMZN"],
+      "report_year": 2025,
+      "item": "1A",
+      "category": "risk",
+      "difficulty": "medium",
+      "gold_chunk_ids": ["AMZN-2025-item-1a-0008"]
+    },
+    {
+      "id": "amzn-009",
+      "question": "What risks does Amazon disclose about protecting customer data from security incidents?",
+      "tickers": ["AMZN"],
+      "report_year": 2025,
+      "item": "1A",
+      "category": "risk",
+      "difficulty": "easy",
+      "gold_chunk_ids": ["AMZN-2025-item-1a-0020", "AMZN-2025-item-1a-0021"]
+    },
+    {
+      "id": "amzn-010",
+      "question": "What does Amazon disclose about system interruption and lack of redundancy?",
+      "tickers": ["AMZN"],
+      "report_year": 2025,
+      "item": "1A",
+      "category": "risk",
+      "difficulty": "easy",
+      "gold_chunk_ids": ["AMZN-2025-item-1a-0021", "AMZN-2025-item-1a-0022"]
+    },
+    {
+      "id": "amzn-011",
+      "question": "Why could losing key employees or failing to hire qualified personnel harm Amazon?",
+      "tickers": ["AMZN"],
+      "report_year": 2025,
+      "item": "1A",
+      "category": "risk",
+      "difficulty": "medium",
+      "gold_chunk_ids": ["AMZN-2025-item-1a-0022", "AMZN-2025-item-1a-0023"]
+    },
+    {
+      "id": "amzn-012",
+      "question": "What inventory risks arise when Amazon inaccurately forecasts product demand?",
+      "tickers": ["AMZN"],
+      "report_year": 2025,
+      "item": "1A",
+      "category": "risk",
+      "difficulty": "easy",
+      "gold_chunk_ids": ["AMZN-2025-item-1a-0029"]
+    },
+    {
+      "id": "amzn-013",
+      "question": "What risks arise from Amazon's reliance on third-party payment processors and payment methods?",
+      "tickers": ["AMZN"],
+      "report_year": 2025,
+      "item": "1A",
+      "category": "risk",
+      "difficulty": "medium",
+      "gold_chunk_ids": ["AMZN-2025-item-1a-0030", "AMZN-2025-item-1a-0031"]
+    },
+    {
+      "id": "amzn-014",
+      "question": "How could regulation of artificial intelligence and other Amazon services affect the company?",
+      "tickers": ["AMZN"],
+      "report_year": 2025,
+      "item": "1A",
+      "category": "risk",
+      "difficulty": "hard",
+      "gold_chunk_ids": ["AMZN-2025-item-1a-0034", "AMZN-2025-item-1a-0035"]
+    },
+    {
+      "id": "amzn-015",
+      "question": "What are the primary drivers of Amazon's long-term free cash flow?",
+      "tickers": ["AMZN"],
+      "report_year": 2025,
+      "item": "7",
+      "category": "mda",
+      "difficulty": "medium",
+      "gold_chunk_ids": ["AMZN-2025-item-7-0003"]
+    },
+    {
+      "id": "amzn-016",
+      "question": "How does Amazon distinguish and manage variable costs versus fixed costs?",
+      "tickers": ["AMZN"],
+      "report_year": 2025,
+      "item": "7",
+      "category": "mda",
+      "difficulty": "medium",
+      "gold_chunk_ids": ["AMZN-2025-item-7-0004"]
+    },
+    {
+      "id": "amzn-017",
+      "question": "How can foreign exchange movements affect Amazon's reported results?",
+      "tickers": ["AMZN"],
+      "report_year": 2025,
+      "item": "7",
+      "category": "mda",
+      "difficulty": "medium",
+      "gold_chunk_ids": ["AMZN-2025-item-7-0008"]
+    },
+    {
+      "id": "amzn-018",
+      "question": "How much operating cash flow did Amazon report for 2024 and 2025, and why did it increase?",
+      "tickers": ["AMZN"],
+      "report_year": 2025,
+      "item": "7",
+      "category": "mda",
+      "difficulty": "hard",
+      "gold_chunk_ids": ["AMZN-2025-item-7-0013"]
+    },
+    {
+      "id": "amzn-019",
+      "question": "How much did Amazon spend on cash capital expenditures in 2024 and 2025, and what were the investments for?",
+      "tickers": ["AMZN"],
+      "report_year": 2025,
+      "item": "7",
+      "category": "mda",
+      "difficulty": "hard",
+      "gold_chunk_ids": ["AMZN-2025-item-7-0014"]
+    },
+    {
+      "id": "amzn-020",
+      "question": "What drove AWS sales growth in 2025?",
+      "tickers": ["AMZN"],
+      "report_year": 2025,
+      "item": "7",
+      "category": "mda",
+      "difficulty": "easy",
+      "gold_chunk_ids": ["AMZN-2025-item-7-0021"]
+    },
+    {
+      "id": "msft-001",
+      "question": "What is Microsoft's mission and how does AI fit into its business?",
+      "tickers": ["MSFT"],
+      "report_year": 2026,
+      "item": "1",
+      "category": "business",
+      "difficulty": "easy",
+      "gold_chunk_ids": ["MSFT-2026-item-1-0001"]
+    },
+    {
+      "id": "msft-002",
+      "question": "What capabilities does Microsoft describe as part of the Azure platform?",
+      "tickers": ["MSFT"],
+      "report_year": 2026,
+      "item": "1",
+      "category": "business",
+      "difficulty": "easy",
+      "gold_chunk_ids": ["MSFT-2026-item-1-0003"]
+    },
+    {
+      "id": "msft-003",
+      "question": "What environmental sustainability goals has Microsoft established?",
+      "tickers": ["MSFT"],
+      "report_year": 2026,
+      "item": "1",
+      "category": "business",
+      "difficulty": "medium",
+      "gold_chunk_ids": ["MSFT-2026-item-1-0004", "MSFT-2026-item-1-0005"]
+    },
+    {
+      "id": "msft-004",
+      "question": "What factors primarily affect Microsoft 365 Commercial revenue?",
+      "tickers": ["MSFT"],
+      "report_year": 2026,
+      "item": "1",
+      "category": "business",
+      "difficulty": "easy",
+      "gold_chunk_ids": ["MSFT-2026-item-1-0007"]
+    },
+    {
+      "id": "msft-005",
+      "question": "What demand and engagement factors drive LinkedIn revenue?",
+      "tickers": ["MSFT"],
+      "report_year": 2026,
+      "item": "1",
+      "category": "business",
+      "difficulty": "easy",
+      "gold_chunk_ids": ["MSFT-2026-item-1-0008"]
+    },
+    {
+      "id": "msft-006",
+      "question": "Who competes with Microsoft's AI offerings and what must Microsoft do to compete effectively?",
+      "tickers": ["MSFT"],
+      "report_year": 2026,
+      "item": "1A",
+      "category": "risk",
+      "difficulty": "medium",
+      "gold_chunk_ids": ["MSFT-2026-item-1a-0005", "MSFT-2026-item-1a-0006"]
+    },
+    {
+      "id": "msft-007",
+      "question": "How could infrastructure and energy costs affect the economics of Microsoft's AI services?",
+      "tickers": ["MSFT"],
+      "report_year": 2026,
+      "item": "1A",
+      "category": "risk",
+      "difficulty": "hard",
+      "gold_chunk_ids": ["MSFT-2026-item-1a-0008"]
+    },
+    {
+      "id": "msft-008",
+      "question": "What risks does Microsoft identify from fraudulent, abusive, or unlawful use of its AI services?",
+      "tickers": ["MSFT"],
+      "report_year": 2026,
+      "item": "1A",
+      "category": "risk",
+      "difficulty": "medium",
+      "gold_chunk_ids": ["MSFT-2026-item-1a-0011"]
+    },
+    {
+      "id": "msft-009",
+      "question": "What attack methods does Microsoft say cyber threat actors may use?",
+      "tickers": ["MSFT"],
+      "report_year": 2026,
+      "item": "1A",
+      "category": "risk",
+      "difficulty": "easy",
+      "gold_chunk_ids": ["MSFT-2026-item-1a-0014"]
+    },
+    {
+      "id": "msft-010",
+      "question": "How could incidents involving third-party vendors and open-source software affect Microsoft's systems?",
+      "tickers": ["MSFT"],
+      "report_year": 2026,
+      "item": "1A",
+      "category": "risk",
+      "difficulty": "medium",
+      "gold_chunk_ids": ["MSFT-2026-item-1a-0018"]
+    },
+    {
+      "id": "msft-011",
+      "question": "What legal and business consequences could follow improper disclosure or misuse of personal data?",
+      "tickers": ["MSFT"],
+      "report_year": 2026,
+      "item": "1A",
+      "category": "risk",
+      "difficulty": "medium",
+      "gold_chunk_ids": ["MSFT-2026-item-1a-0024"]
+    },
+    {
+      "id": "msft-012",
+      "question": "What harms could result from failures in Microsoft's implementation of responsible AI?",
+      "tickers": ["MSFT"],
+      "report_year": 2026,
+      "item": "1A",
+      "category": "risk",
+      "difficulty": "medium",
+      "gold_chunk_ids": ["MSFT-2026-item-1a-0029", "MSFT-2026-item-1a-0030"]
+    },
+    {
+      "id": "msft-013",
+      "question": "What obstacles could delay Microsoft's datacenter and infrastructure expansion?",
+      "tickers": ["MSFT"],
+      "report_year": 2026,
+      "item": "1A",
+      "category": "risk",
+      "difficulty": "hard",
+      "gold_chunk_ids": ["MSFT-2026-item-1a-0032", "MSFT-2026-item-1a-0033"]
+    },
+    {
+      "id": "msft-014",
+      "question": "What risks does Microsoft face if it fails to meet sustainability goals or regulations?",
+      "tickers": ["MSFT"],
+      "report_year": 2026,
+      "item": "1A",
+      "category": "risk",
+      "difficulty": "medium",
+      "gold_chunk_ids": ["MSFT-2026-item-1a-0042"]
+    },
+    {
+      "id": "msft-015",
+      "question": "How does Microsoft describe its strategic partnership and economic relationship with OpenAI?",
+      "tickers": ["MSFT"],
+      "report_year": 2026,
+      "item": "7",
+      "category": "mda",
+      "difficulty": "medium",
+      "gold_chunk_ids": ["MSFT-2026-item-7-0002", "MSFT-2026-item-7-0003"]
+    },
+    {
+      "id": "msft-016",
+      "question": "Why is Microsoft's fourth-quarter revenue generally higher, and what are its reportable segments?",
+      "tickers": ["MSFT"],
+      "report_year": 2026,
+      "item": "7",
+      "category": "mda",
+      "difficulty": "medium",
+      "gold_chunk_ids": ["MSFT-2026-item-7-0005"]
+    },
+    {
+      "id": "msft-017",
+      "question": "How did Microsoft's revenue, operating income, and net income change in fiscal 2026?",
+      "tickers": ["MSFT"],
+      "report_year": 2026,
+      "item": "7",
+      "category": "mda",
+      "difficulty": "hard",
+      "gold_chunk_ids": ["MSFT-2026-item-7-0008"]
+    },
+    {
+      "id": "msft-018",
+      "question": "Why did Microsoft Cloud gross margin percentage decrease to 66 percent?",
+      "tickers": ["MSFT"],
+      "report_year": 2026,
+      "item": "7",
+      "category": "mda",
+      "difficulty": "easy",
+      "gold_chunk_ids": ["MSFT-2026-item-7-0008", "MSFT-2026-item-7-0009"]
+    },
+    {
+      "id": "msft-019",
+      "question": "What drove Intelligent Cloud revenue and operating income growth in fiscal 2026?",
+      "tickers": ["MSFT"],
+      "report_year": 2026,
+      "item": "7",
+      "category": "mda",
+      "difficulty": "medium",
+      "gold_chunk_ids": ["MSFT-2026-item-7-0011"]
+    },
+    {
+      "id": "msft-020",
+      "question": "What future capital investments does Microsoft plan for cloud and AI infrastructure?",
+      "tickers": ["MSFT"],
+      "report_year": 2026,
+      "item": "7",
+      "category": "mda",
+      "difficulty": "medium",
+      "gold_chunk_ids": ["MSFT-2026-item-7-0026"]
+    },
+    {
+      "id": "cross-001",
+      "question": "How do Amazon and Microsoft organize their businesses into reportable segments?",
+      "tickers": ["AMZN", "MSFT"],
+      "report_year": null,
+      "item": null,
+      "category": "comparison",
+      "difficulty": "hard",
+      "gold_chunk_ids": ["AMZN-2025-item-1-0002", "MSFT-2026-item-7-0005"]
+    },
+    {
+      "id": "cross-002",
+      "question": "How do Amazon and Microsoft describe the role of AI in their cloud offerings?",
+      "tickers": ["AMZN", "MSFT"],
+      "report_year": null,
+      "item": "1",
+      "category": "comparison",
+      "difficulty": "hard",
+      "gold_chunk_ids": ["AMZN-2025-item-1-0003", "MSFT-2026-item-1-0003"]
+    },
+    {
+      "id": "cross-003",
+      "question": "What AI-related competitive risks do Amazon and Microsoft disclose?",
+      "tickers": ["AMZN", "MSFT"],
+      "report_year": null,
+      "item": "1A",
+      "category": "comparison",
+      "difficulty": "hard",
+      "gold_chunk_ids": ["AMZN-2025-item-1a-0002", "AMZN-2025-item-1a-0003", "MSFT-2026-item-1a-0005", "MSFT-2026-item-1a-0006"]
+    },
+    {
+      "id": "cross-004",
+      "question": "What cybersecurity threats and data-security consequences do Amazon and Microsoft discuss?",
+      "tickers": ["AMZN", "MSFT"],
+      "report_year": null,
+      "item": "1A",
+      "category": "comparison",
+      "difficulty": "hard",
+      "gold_chunk_ids": ["AMZN-2025-item-1a-0020", "AMZN-2025-item-1a-0021", "MSFT-2026-item-1a-0014", "MSFT-2026-item-1a-0015"]
+    },
+    {
+      "id": "cross-005",
+      "question": "How does seasonality affect Amazon and Microsoft's reported businesses?",
+      "tickers": ["AMZN", "MSFT"],
+      "report_year": null,
+      "item": null,
+      "category": "comparison",
+      "difficulty": "medium",
+      "gold_chunk_ids": ["AMZN-2025-item-1-0005", "MSFT-2026-item-7-0005"]
+    },
+    {
+      "id": "cross-006",
+      "question": "What drove recent growth in Amazon AWS and Microsoft Intelligent Cloud?",
+      "tickers": ["AMZN", "MSFT"],
+      "report_year": null,
+      "item": "7",
+      "category": "comparison",
+      "difficulty": "hard",
+      "gold_chunk_ids": ["AMZN-2025-item-7-0021", "MSFT-2026-item-7-0011"]
+    },
+    {
+      "id": "cross-007",
+      "question": "How are Amazon and Microsoft investing capital to expand cloud and AI infrastructure?",
+      "tickers": ["AMZN", "MSFT"],
+      "report_year": null,
+      "item": "7",
+      "category": "comparison",
+      "difficulty": "hard",
+      "gold_chunk_ids": ["AMZN-2025-item-7-0014", "MSFT-2026-item-7-0026"]
+    },
+    {
+      "id": "cross-008",
+      "question": "How did foreign exchange movements affect Amazon and Microsoft's reported results?",
+      "tickers": ["AMZN", "MSFT"],
+      "report_year": null,
+      "item": "7",
+      "category": "comparison",
+      "difficulty": "hard",
+      "gold_chunk_ids": ["AMZN-2025-item-7-0008", "AMZN-2025-item-7-0020", "MSFT-2026-item-7-0009"]
+    },
+    {
+      "id": "cross-009",
+      "question": "What legal and regulatory risks do Amazon and Microsoft identify for artificial intelligence?",
+      "tickers": ["AMZN", "MSFT"],
+      "report_year": null,
+      "item": "1A",
+      "category": "comparison",
+      "difficulty": "hard",
+      "gold_chunk_ids": ["AMZN-2025-item-1a-0034", "AMZN-2025-item-1a-0035", "MSFT-2026-item-1a-0029", "MSFT-2026-item-1a-0030"]
+    },
+    {
+      "id": "cross-010",
+      "question": "What risks do Amazon and Microsoft disclose about attracting and retaining qualified employees?",
+      "tickers": ["AMZN", "MSFT"],
+      "report_year": null,
+      "item": "1A",
+      "category": "comparison",
+      "difficulty": "hard",
+      "gold_chunk_ids": ["AMZN-2025-item-1a-0022", "AMZN-2025-item-1a-0023", "MSFT-2026-item-1a-0054"]
+    }
+  ]
+}

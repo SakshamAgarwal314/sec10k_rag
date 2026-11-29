@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Local, citation-first research over SEC 10-K filings."
+    />
+    <title>Filing Lens — SEC 10-K Research</title>
+    <link rel="stylesheet" href="/assets/styles.css" />
+    <script src="/assets/app.js" defer></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="/" aria-label="Filing Lens home">
+        <span class="brand-mark" aria-hidden="true">FL</span>
+        <span>
+          <strong>Filing Lens</strong>
+          <small>SEC 10-K research</small>
+        </span>
+      </a>
+      <div class="local-status" id="localStatus">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span>Checking local index</span>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero" aria-labelledby="pageTitle">
+        <div>
+          <p class="eyebrow">Citation-first financial research</p>
+          <h1 id="pageTitle">Ask the filing.<br />Verify the evidence.</h1>
+          <p class="hero-copy">
+            Search locally indexed 10-K filings and trace every result back to
+            its original SEC source. No document text leaves this machine.
+          </p>
+        </div>
+        <aside class="coverage-card" aria-label="Index coverage">
+          <p class="coverage-label">Available filings</p>
+          <div id="filingList" class="filing-list">
+            <span class="skeleton-line"></span>
+            <span class="skeleton-line short"></span>
+          </div>
+          <div class="coverage-metrics" id="coverageMetrics"></div>
+        </aside>
+      </section>
+
+      <section class="research-shell" aria-label="Research workspace">
+        <form id="researchForm" class="query-panel">
+          <div class="field-group question-field">
+            <label for="question">Research question</label>
+            <textarea
+              id="question"
+              name="question"
+              rows="4"
+              maxlength="1000"
+              required
+              placeholder="What cybersecurity risks does Microsoft disclose?"
+            ></textarea>
+            <div class="example-row" aria-label="Example questions">
+              <span>Try:</span>
+              <button type="button" class="example-question" data-question="What cybersecurity risks does Microsoft disclose?" data-ticker="MSFT" data-item="1A">Cybersecurity risks</button>
+              <button type="button" class="example-question" data-question="What does Amazon say about capital expenditures?" data-ticker="AMZN" data-item="7">Capital spending</button>
+              <button type="button" class="example-question" data-question="How do Amazon and Microsoft describe competitive risks?" data-ticker="ALL" data-item="1A">Compare competition</button>
+            </div>
+          </div>
+
+          <div class="filters-grid">
+            <fieldset class="field-group ticker-field">
+              <legend>Companies</legend>
+              <div id="tickerOptions" class="ticker-options"></div>
+            </fieldset>
+
+            <div class="field-group">
+              <label for="itemFilter">Filing section</label>
+              <div class="select-wrap">
+                <select id="itemFilter" name="item">
+                  <option value="">All indexed sections</option>
+                  <option value="1">Item 1 — Business</option>
+                  <option value="1A">Item 1A — Risk Factors</option>
+                  <option value="7">Item 7 — MD&amp;A</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label for="topK">Evidence count</label>
+              <div class="select-wrap">
+                <select id="topK" name="topK">
+                  <option value="3">Top 3 passages</option>
+                  <option value="4" selected>Top 4 passages</option>
+                  <option value="5">Top 5 passages</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="action-row">
+            <button type="submit" class="primary-action" id="askButton">
+              Ask Filing Lens
+            </button>
+            <p class="action-note">
+              Press Enter to ask · Shift+Enter for a new line · Local generation may take up to a minute.
+            </p>
+          </div>
+        </form>
+
+        <aside class="trust-panel">
+          <p class="panel-kicker">How to read results</p>
+          <h2>Answers first. Evidence attached.</h2>
+          <ul>
+            <li>Generated text is accepted only after grounding checks.</li>
+            <li>Unsafe numerical synthesis falls back to exact filing text.</li>
+            <li>Every cited passage links to the original SEC filing.</li>
+          </ul>
+          <div class="model-note">
+            <span>Local models</span>
+            <strong>BGE retrieval + Qwen answers</strong>
+          </div>
+        </aside>
+      </section>
+
+      <section id="resultRegion" class="result-region" aria-live="polite">
+        <div id="emptyState" class="empty-state">
+          <span class="empty-glyph" aria-hidden="true">§</span>
+          <h2>Your research results will appear here.</h2>
+          <p>Ask a focused question, then inspect the cited evidence.</p>
+        </div>
+
+        <div id="loadingState" class="loading-state" hidden>
+          <div class="loader" aria-hidden="true"></div>
+          <div>
+            <h2 id="loadingTitle">Searching indexed filings</h2>
+            <p id="loadingMessage">Embedding the question and ranking relevant passages…</p>
+          </div>
+        </div>
+
+        <div id="errorState" class="error-state" hidden>
+          <p class="panel-kicker">Request failed</p>
+          <h2>We couldn’t complete that research request.</h2>
+          <p id="errorMessage"></p>
+        </div>
+
+        <div id="answerView" hidden>
+          <div class="answer-header">
+            <div>
+              <p class="panel-kicker">Research response</p>
+              <h2 id="answerHeading">Grounded answer</h2>
+            </div>
+            <span id="answerMode" class="mode-badge"></span>
+          </div>
+          <div id="answerText" class="answer-text"></div>
+          <p class="verification-note">
+            Review the passages below before relying on financial information.
+          </p>
+          <div class="source-heading">
+            <h3>Supporting evidence</h3>
+            <span id="sourceCount"></span>
+          </div>
+          <div id="sourceList" class="source-list"></div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <p>Local research prototype · Source documents from SEC EDGAR</p>
+      <p>Retrieval metrics are provisional until final label review.</p>
+    </footer>
+  </body>
+</html>
