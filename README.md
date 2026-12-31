@@ -1,11 +1,16 @@
 # SEC 10-K Financial Research RAG
 
+[![Tests](https://github.com/SakshamAgarwal314/sec10k_rag/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/SakshamAgarwal314/sec10k_rag/actions/workflows/tests.yml)
+
 A RAG system for SEC 10-K filings, built because financial documents are a pain
-to dig through and I want to reduce that friction. [CURRENTLY IN PROGRESS AGAIN.. LOST ACCESS TO $100 FABLE 5 CREDITS :< ] 
+to dig through and I want to reduce that friction.
+
+**Status:** in active development. It currently covers Amazon and Microsoft; more
+companies are next.
 
 ## Current status
 
-Phase 5: local grounded answers. The project resolves a stock ticker to an SEC
+The project resolves a stock ticker to an SEC
 CIK, downloads and parses the latest 10-K, creates retrieval-ready chunks,
 searches them, and generates cited answers with a free hosted model or a local one.
 
@@ -174,8 +179,12 @@ declined.
 
 ```bash
 pip install -r requirements-dev.txt
+ruff check .
 pytest
 ```
+
+The tests need no API key, model download, or network. GitHub Actions runs both
+commands on every push.
 
 ## Evaluate retrieval
 
