@@ -27,7 +27,7 @@ from sec_rag.retrieval.embeddings import DEFAULT_MODEL
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
 STATIC_ROOT = Path(__file__).resolve().parent / "static"
 INDEX_ROOT = PROJECT_ROOT / "data" / "indexes"
-BASELINE_PATH = PROJECT_ROOT / "evals" / "results" / "retrieval_baseline.json"
+BASELINE_PATH = PROJECT_ROOT / "evals" / "results" / "retrieval_hybrid.json"
 GENERATION_LOCK = asyncio.Lock()
 
 
@@ -169,5 +169,6 @@ async def ask(request: AnswerRequest) -> dict[str, Any]:
         "answer": result.answer,
         "mode": result.mode,
         "model": result.model,
+        "verified": result.verified,
         "sources": [_source_payload(source) for source in cited_sources],
     }

@@ -10,6 +10,7 @@ import pytest
 from sec_rag.chunking import ChunkingError, text_chunker
 from sec_rag.parsing import filing_parser
 from sec_rag.retrieval import RetrievalError, vector_index
+from sec_rag.retrieval.keywords import bm25_scores
 
 SECTIONS = [
     ("Item 1. Business", "We sell cloud software and devices to customers. "),
@@ -133,3 +134,10 @@ def test_rebuilding_an_index_does_not_duplicate_chunks(data):
     vector_index.build_index("AAA")
     vector_index.build_index("AAA", force=True)
     assert records.read_text(encoding="utf-8") == before
+
+
+def test_exact_words_lift_a_passage_that_meaning_ranks_lower():
+    texts = ["operating cash flow was strong", "profits grew", "sales grew"]
+    keywords = bm25_scores("operating cash flows", texts)
+    assert keywords[0] > 0 and keywords[1:] == [0, 0]
+    assert vector_index._fused_order([0.70, 0.71, 0.60], keywords)[0] == 0

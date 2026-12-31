@@ -20,11 +20,14 @@ from .embeddings import (
     embed_query,
     load_model,
 )
+from .keywords import bm25_scores
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
 CHUNK_DATA_ROOT = PROJECT_ROOT / "data" / "chunks"
 INDEX_DATA_ROOT = PROJECT_ROOT / "data" / "indexes"
+# Standard reciprocal-rank-fusion constant; larger values flatten rank gaps.
+FUSION_CONSTANT = 60
 REQUIRED_RECORD_FIELDS = (
     "chunk_id",
     "chunk_index",
@@ -290,6 +293,18 @@ def _load_index(index_dir: Path) -> tuple[np.ndarray, list[dict[str, Any]]]:
     return vectors, records
 
 
+def _fused_order(similarities: list[float], keyword_scores: list[float]) -> list[int]:
+    """Rank passages by combining their meaning-based and keyword ranks."""
+
+    fused = [0.0] * len(similarities)
+    for scores in (similarities, keyword_scores):
+        order = sorted(range(len(scores)), key=lambda i: scores[i], reverse=True)
+        for rank, index in enumerate(order, start=1):
+            if scores is similarities or scores[index] > 0:
+                fused[index] += 1 / (FUSION_CONSTANT + rank)
+    return sorted(range(len(fused)), key=lambda i: fused[i], reverse=True)
+
+
 def search(
     query: str,
     tickers: list[str] | None = None,
@@ -297,7 +312,11 @@ def search(
     item: str | None = None,
     top_k: int = 5,
 ) -> list[SearchResult]:
-    """Search compatible local filing indexes and return ranked passages."""
+    """Rank passages by meaning and exact words combined.
+
+    Each result's score is its embedding similarity, so scores may not be in
+    descending order.
+    """
 
     cleaned_query = query.strip()
     if not cleaned_query:
@@ -324,11 +343,14 @@ def search(
     except EmbeddingError as exc:
         raise RetrievalError(str(exc)) from exc
 
-    scored = sorted(
-        ((float(np.dot(vector, query_vector)), record) for vector, record in candidates),
-        key=lambda pair: pair[0],
-        reverse=True,
-    )[:top_k]
+    similarities = [float(np.dot(vector, query_vector)) for vector, _ in candidates]
+    keyword_scores = bm25_scores(
+        cleaned_query, [str(record["text"]) for _, record in candidates]
+    )
+    scored = [
+        (similarities[index], candidates[index][1])
+        for index in _fused_order(similarities, keyword_scores)[:top_k]
+    ]
     return [
         SearchResult(
             rank=rank,
