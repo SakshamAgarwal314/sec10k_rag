@@ -33,7 +33,7 @@
           <h1 id="pageTitle">Ask the filing.<br />Verify the evidence.</h1>
           <p class="hero-copy">
             Search locally indexed 10-K filings and trace every result back to
-            its original SEC source. No document text leaves this machine.
+            its original SEC source. <span id="privacyNote"></span>
           </p>
         </div>
         <aside class="coverage-card" aria-label="Index coverage">
@@ -101,7 +101,7 @@
               Ask Filing Lens
             </button>
             <p class="action-note">
-              Press Enter to ask · Shift+Enter for a new line · Local generation may take up to a minute.
+              Press Enter to ask · Shift+Enter for a new line · Answers may take up to a minute.
             </p>
           </div>
         </form>
@@ -115,8 +115,8 @@
             <li>Every cited passage links to the original SEC filing.</li>
           </ul>
           <div class="model-note">
-            <span>Local models</span>
-            <strong>BGE retrieval + Qwen answers</strong>
+            <span>Models</span>
+            <strong id="modelNote">BGE retrieval</strong>
           </div>
         </aside>
       </section>

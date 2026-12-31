@@ -40,7 +40,7 @@ function setBusy(busy) {
   setVisible("loadingState");
   elements.loadingTitle.textContent = "Building a grounded response";
   elements.loadingMessage.textContent =
-    "Retrieving evidence, checking support, and running the local answer model…";
+    "Retrieving evidence, checking support, and running the answer model…";
 }
 
 function selectedTickers() {
@@ -103,7 +103,7 @@ function renderSources(sources) {
   elements.sourceList.replaceChildren();
   elements.sourceCount.textContent = sources.length
     ? `${sources.length} passage${sources.length === 1 ? "" : "s"}`
-    : "No matching quarterly evidence";
+    : "No supporting evidence";
   sources.forEach((source, index) => {
     elements.sourceList.append(sourceCard(source, source.rank || index + 1));
   });
@@ -116,7 +116,11 @@ function renderAnswer(data) {
     extractive: "Exact filing evidence",
     insufficient: "More data needed",
   };
-  elements.answerMode.textContent = modeLabels[data.mode] || "Grounded response";
+  const modeLabel = modeLabels[data.mode] || "Grounded response";
+  elements.answerMode.textContent =
+    data.mode === "generated" && data.model
+      ? `${modeLabel} · ${data.model.split("/").pop()}`
+      : modeLabel;
   elements.answerText.textContent = data.answer;
   renderSources(data.sources);
   setVisible("answerView");
@@ -193,7 +197,7 @@ function renderCoverage(data) {
     elements.coverageMetrics.textContent =
       `Current internal baseline: ${(baseline.hit_at_5 * 100).toFixed(1)}% Hit@5 · provisional`;
   } else {
-    elements.coverageMetrics.textContent = "Local indexes only · no external API calls";
+    elements.coverageMetrics.textContent = "Local search indexes";
   }
 }
 
@@ -205,6 +209,11 @@ async function initialize() {
     state.filings = data.filings || [];
     renderTickerOptions(state.filings);
     renderCoverage(data);
+    document.querySelector("#privacyNote").textContent = data.local_only
+      ? "No document text leaves this machine."
+      : "Search runs locally; questions and matching passages go to Groq.";
+    document.querySelector("#modelNote").textContent =
+      `BGE retrieval + ${data.generation_model.split("/").pop()} answers`;
     elements.localStatus.classList.toggle("ready", data.status === "ready");
     elements.localStatus.querySelector("span:last-child").textContent =
       data.status === "ready" ? "Local index ready" : "Index setup required";
