@@ -23,6 +23,7 @@ COMMON_WORDS = set(
     than that the their them these they this those through under was were what when
     where which while will with would company disclose discloses filing""".split()
 )
+UNIT_STEMS = {"billio", "millio", "percen"}
 # Capitalized words that are not claims about the company.
 FILING_WORDS = {"form", "item", "sec", "10-k", "inc", "corp", "corporation"}
 
@@ -45,7 +46,9 @@ def normalize_citations(answer: str) -> str:
         answer,
     )
     answer = re.sub(r"\](?:,\s*|\s+)\[(?=\d+\])", "][", answer)
-    return re.sub(r"([.!?])\s*((?:\[\d+\])+)(?=\s|$)", r" \2\1", answer)
+    answer = re.sub(r"([.!?])\s*((?:\[\d+\])+)(?=\s|$)", r" \2\1", answer)
+    # A paragraph ending in a citation is complete even without a full stop.
+    return re.sub(r"(\[\d+\])[ \t]*(?=\n\s*\n|\Z)", r"\1.", answer)
 
 
 def _stems(text: str) -> set[str]:
@@ -59,22 +62,105 @@ def _stems(text: str) -> set[str]:
 
 
 def numeric_tokens(text: str) -> list[str]:
+    text = re.sub(r"(?<=\d)\s*(?:percent\b|%)", "%", text)
     return [
         re.sub(r"[$€£,]", "", token).rstrip(".")
         for token in re.findall(r"[$€£]?\(?\d[\d,.]*\)?%?", text)
     ]
 
 
-def _check_numbers(claim: str, cited: list[SearchResult]) -> None:
+def _figure_clauses(claim: str, years: set[str]) -> list[str]:
+    """Split a claim into clauses that each state at least one figure."""
+
+    clauses: list[str] = []
+    pending = ""
+    for part in re.split(r"[,;]\s+(?!or\b)|\s+(?:and|while)\s+", claim):
+        pending = f"{pending} {part}".strip()
+        if set(numeric_tokens(part)) - years:
+            clauses.append(pending)
+            pending = ""
+    if pending and clauses:
+        clauses[-1] += f" {pending}"
+    return clauses
+
+
+def _clause_matches(
+    clause: str, sentence: str, years: set[str], company_words: set[str]
+) -> bool:
+    """Check a clause's figures, names and wording against one filing sentence."""
+
+    numbers = Counter(n for n in numeric_tokens(clause) if n not in years)
+    if not numbers <= Counter(numeric_tokens(sentence)):
+        return False
+    lowered = sentence.lower()
+    names = {name.lower() for name in re.findall(r"\b[A-Z][\w&-]+", clause)}
+    if any(
+        name not in lowered for name in names - company_words - COMMON_WORDS
+    ):
+        return False
+    words = _stems(clause) - {word[:6] for word in company_words} - UNIT_STEMS
+    return bool(words) and (
+        len(words & _stems(sentence)) / len(words) >= MIN_SENTENCE_SUPPORT
+    )
+
+
+def _figures_found(claim: str, cited: list[SearchResult]) -> bool:
+    """Check that the claim's figures belong together in a cited passage.
+
+    Either one filing sentence has them all, or the claim joins several filing
+    sentences and each of its clauses matches one of them.
+    """
+
     years = {str(source.report_year) for source in cited}
     numbers = Counter(n for n in numeric_tokens(claim) if n not in years)
-    if numbers and not any(
-        numbers <= Counter(numeric_tokens(sentence))
-        for source in cited
-        for sentence in split_sentences(source.text)
-    ):
+    if not numbers:
+        return True
+    clauses = _figure_clauses(claim, years)
+    for source in cited:
+        sentences = split_sentences(source.text)
+        if any(numbers <= Counter(numeric_tokens(s)) for s in sentences):
+            return True
+        name = display_name(source.ticker, source.company_name)
+        company_words = set(re.findall(r"\w+", f"{name} {source.company_name}".lower()))
+        if len(clauses) > 1 and all(
+            any(_clause_matches(c, s, years, company_words) for s in sentences)
+            for c in clauses
+        ):
+            return True
+    return False
+
+
+def repair_figure_citations(answer: str, results: list[SearchResult]) -> str:
+    """Add the right citation when figures sit in another passage by the company.
+
+    The repaired sentence still has to pass every other check.
+    """
+
+    paragraphs = []
+    for paragraph in answer.split("\n\n"):
+        sentences = []
+        for sentence in split_sentences(paragraph):
+            numbers = [int(value) for value in CITATION.findall(sentence)]
+            if numbers and all(1 <= number <= len(results) for number in numbers):
+                claim = CITATION.sub("", sentence)
+                cited = [results[number - 1] for number in numbers]
+                if not _figures_found(claim, cited):
+                    tickers = {source.ticker for source in cited}
+                    for number, source in enumerate(results, start=1):
+                        if source.ticker in tickers and _figures_found(claim, [source]):
+                            last = f"[{numbers[-1]}]"
+                            head, _, tail = sentence.rpartition(last)
+                            sentence = f"{head}{last}[{number}]{tail}"
+                            break
+            sentences.append(sentence)
+        paragraphs.append(" ".join(sentences))
+    return "\n\n".join(paragraphs)
+
+
+def _check_numbers(claim: str, cited: list[SearchResult]) -> None:
+    if not _figures_found(claim, cited):
         raise GroundingError(
-            f"These figures are not together in one cited sentence: {claim!r}"
+            f"These figures do not match a cited sentence: {claim!r}"
         )
 
 

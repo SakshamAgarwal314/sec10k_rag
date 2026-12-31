@@ -4,11 +4,12 @@ import pytest
 from fastapi.testclient import TestClient
 
 from sec_rag.generation import answer_generator as ag
-from sec_rag.generation import groq_llm
+from sec_rag.generation import groq_llm, verifier
 from sec_rag.generation.companies import companies_in
 from sec_rag.generation.grounding import (
     GroundingError,
     normalize_citations,
+    repair_figure_citations,
     validate_answer,
 )
 from sec_rag.retrieval import SearchResult
@@ -39,8 +40,13 @@ MSFT = passage(2, "MSFT", MSFT_TEXT)
 
 @pytest.fixture
 def pipeline(monkeypatch):
-    calls = {"search": [], "groq": [], "local": 0}
+    calls = {"search": [], "groq": [], "local": 0, "unsupported": {}}
     replies = []
+
+    def verify(answer, results):
+        if isinstance(calls["unsupported"], Exception):
+            raise calls["unsupported"]
+        return {s: p for s, p in calls["unsupported"].items() if s in answer}
 
     def search(question, tickers=None, top_k=4, **_):
         calls["search"].append(tickers)
@@ -63,6 +69,8 @@ def pipeline(monkeypatch):
     monkeypatch.setattr(ag, "groq_configured", lambda: True)
     monkeypatch.setattr(ag, "generate_with_groq", groq)
     monkeypatch.setattr(ag, "generate_answer", local)
+    monkeypatch.setattr(ag, "find_unsupported", verify)
+    monkeypatch.setattr(ag, "double_check_enabled", lambda: True)
     return calls, replies
 
 
@@ -109,6 +117,23 @@ def test_citation_styles_are_normalized():
     assert normalize_citations("One. [1] Two【2†L1】. Three [1, 2].") == (
         "One [1]. Two[2]. Three [1][2]."
     )
+
+
+def test_answer_without_a_final_full_stop_is_kept():
+    cleaned = ag._clean_generated_answer("Sales grew [1]\n\nUsage grew 【2】")
+    assert cleaned == "Sales grew [1].\n\nUsage grew [2]."
+    assert ag._clean_generated_answer("Sales grew [1]. Usage was cut o") == (
+        "Sales grew [1]."
+    )
+
+
+def test_percent_can_be_written_as_a_word():
+    source = passage(1, "MSFT", "Microsoft Cloud gross margin decreased to 66%.")
+    validate_answer("Microsoft Cloud gross margin decreased to 66 percent [1].", [source])
+    with pytest.raises(GroundingError, match="figures"):
+        validate_answer(
+            "Microsoft Cloud gross margin decreased to 67 percent [1].", [source]
+        )
 
 
 def test_company_names():
@@ -182,3 +207,138 @@ def test_api(pipeline):
     assert body["mode"] == "generated" and body["model"] == "openai/gpt-oss-120b"
     assert [source["ticker"] for source in body["sources"]] == ["MSFT"]
     assert client.post("/api/ask", json={"question": ""}).status_code == 422
+
+
+GOOD = "Microsoft says its AI models may be flawed [1]."
+BAD = "Microsoft says its datasets contain biased information [1]."
+
+
+def test_second_check_removes_only_the_unsupported_sentence(pipeline):
+    calls, replies = pipeline
+    calls["unsupported"] = {BAD: "states a possibility as fact"}
+    replies.append(f"{GOOD} {BAD}")
+    result = ag.answer_question("What are Microsoft's AI risks?")
+    assert result.answer == GOOD and result.verified
+    assert len(calls["groq"]) == 1
+
+
+def test_second_check_asks_for_a_rewrite_when_nothing_is_left(pipeline):
+    calls, replies = pipeline
+    calls["unsupported"] = {BAD: "states a possibility as fact"}
+    replies += [BAD, GOOD]
+    result = ag.answer_question("What are Microsoft's AI risks?")
+    assert result.answer == GOOD and result.verified
+    assert "states a possibility as fact" in calls["groq"][1][-1]["content"]
+
+
+def test_answer_is_marked_unverified_when_the_second_check_cannot_run(pipeline):
+    calls, replies = pipeline
+    calls["unsupported"] = groq_llm.GroqError("HTTP 429")
+    replies.append(GOOD)
+    result = ag.answer_question("What are Microsoft's AI risks?")
+    assert result.answer == GOOD and not result.verified
+
+
+def test_second_check_is_off_unless_requested(pipeline, monkeypatch):
+    calls, replies = pipeline
+    monkeypatch.setattr(groq_llm, "load_dotenv", lambda *_: None)
+    monkeypatch.delenv("GROQ_DOUBLE_CHECK", raising=False)
+    monkeypatch.setattr(ag, "double_check_enabled", groq_llm.double_check_enabled)
+    calls["unsupported"] = {BAD: "states a possibility as fact"}
+    replies += [f"{GOOD} {BAD}"] * 2
+    result = ag.answer_question("What are Microsoft's AI risks?")
+    assert result.answer == f"{GOOD} {BAD}" and not result.verified
+    monkeypatch.setenv("GROQ_DOUBLE_CHECK", "1")
+    result = ag.answer_question("What are Microsoft's AI risks?")
+    assert result.answer == GOOD and result.verified
+
+
+OPENAI = (
+    "We have a long-term strategic partnership with OpenAI which was originally "
+    "established in 2019. In October 2025 and April 2026, we extended this partnership "
+    "and continue to build on our shared vision. Azure revenue increased 41%. "
+    "Dynamics revenue increased 18%."
+)
+
+
+def test_figures_can_come_from_separate_sentences():
+    source = passage(1, "MSFT", OPENAI)
+    validate_answer(
+        "Microsoft has a long-term strategic partnership with OpenAI that was originally "
+        "established in 2019 and was extended in October 2025 and April 2026 to build on "
+        "a shared vision [1].",
+        [source],
+    )
+    validate_answer(
+        "Microsoft's Azure revenue increased 41%, while Dynamics revenue increased 18% [1].",
+        [source],
+    )
+
+
+@pytest.mark.parametrize(
+    "answer",
+    [
+        "Microsoft's Azure revenue increased 18%, while Dynamics revenue increased 41% [1].",
+        "Microsoft's Azure revenue increased 41%, and 18% [1].",
+        "Microsoft's Azure revenue increased 41% from 18% [1].",
+        "Microsoft's partnership with OpenAI was established in 2019 and extended in October 2024 [1].",
+    ],
+)
+def test_figures_from_separate_sentences_cannot_be_mixed_up(answer):
+    with pytest.raises(GroundingError, match="figures"):
+        validate_answer(answer, [passage(1, "MSFT", OPENAI)])
+
+
+def test_irrelevant_quotes_are_not_used(pipeline):
+    _, replies = pipeline
+    replies += ["Microsoft lost $5 billion [1]."] * 2
+    result = ag.answer_question("What are Microsoft's plans for lunar mining?")
+    assert result.mode == "insufficient" and result.sources == []
+
+
+def test_comparison_quotes_say_which_company_is_missing():
+    quote = ag._extractive_answer(
+        "How do Amazon and Microsoft describe flawed AI models?",
+        [AMZN, MSFT],
+        ["AMZN", "MSFT"],
+    )
+    assert "couldn’t find a passage that answers this for Amazon" in quote
+    assert "Microsoft's filing says: Our AI models may be flawed [2]." in quote
+
+
+@pytest.mark.parametrize(
+    "reply", ["not json", "{}", '{"verdicts": []}', '{"verdicts": [{"sentence": 1}]}']
+)
+def test_unreadable_verdicts_are_errors(monkeypatch, reply):
+    monkeypatch.setattr(verifier, "generate_with_groq", lambda *_, **__: reply)
+    with pytest.raises(groq_llm.GroqError):
+        verifier.find_unsupported(GOOD, [MSFT])
+
+
+def test_verdicts_are_matched_to_sentences(monkeypatch):
+    reply = (
+        '{"verdicts": [{"sentence": 1, "supported": true},'
+        ' {"sentence": 2, "supported": false, "problem": "too strong"}]}'
+    )
+    monkeypatch.setattr(verifier, "generate_with_groq", lambda *_, **__: reply)
+    assert verifier.find_unsupported(f"{GOOD} {BAD}", [MSFT]) == {BAD: "too strong"}
+
+
+def test_figures_cited_to_the_wrong_passage_are_repaired():
+    sources = [passage(1, "AMZN", "We sell many things."), passage(2, "AMZN", AMZN_TEXT)]
+    answer = "Amazon's cash capital expenditures were $77.7 billion in 2024 [1]."
+    repaired = repair_figure_citations(answer, sources)
+    assert repaired.endswith("[1][2].")
+    validate_answer(repaired, sources)
+
+
+def test_figures_are_never_repaired_from_another_company():
+    answer = "Microsoft's capital expenditures were $77.7 billion [2]."
+    assert repair_figure_citations(answer, [AMZN, MSFT]) == answer
+
+
+def test_failed_rewrite_quotes_the_filing_instead_of_using_qwen(pipeline):
+    calls, replies = pipeline
+    replies += ["Microsoft lost $5 billion [1].", groq_llm.GroqError("HTTP 429")]
+    result = ag.answer_question("What are Microsoft's flawed AI models?")
+    assert calls["local"] == 0 and result.mode == "extractive"

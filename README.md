@@ -5,8 +5,7 @@
 A RAG system for SEC 10-K filings, built because financial documents are a pain
 to dig through and I want to reduce that friction.
 
-**Status:** in active development. It currently covers Amazon and Microsoft; more
-companies are next.
+**Status:** in active development. It covers Amazon and Microsoft.
 
 ## Current status
 
@@ -150,6 +149,9 @@ python scripts/search_10k.py "What competitive risks are discussed?" --ticker AM
 python scripts/search_10k.py "What could disrupt operations?" --ticker AMZN --item 1A --top-k 3
 ```
 
+Search combines embedding similarity with BM25 keyword matching, so it finds both
+related wording and exact terms.
+
 The command returns ranked source passages with their chunk IDs and original SEC
 filing URLs.
 
@@ -171,9 +173,13 @@ are restricted to the retrieved passages and use bracketed citations that map to
 the SEC sources printed below the answer. Every sentence is checked against the
 passages it cites for wording, figures, names, and the right company. A rejected
 Groq answer is retried once; if no answer passes, the command quotes the filing.
-These are word-level checks, so they can miss a wrong relationship between terms
-that do appear in the passage. Questions about companies that are not indexed are
-declined.
+These checks reduce unsupported claims but do not catch all of them. Questions about
+companies that are not indexed are declined.
+
+Set `GROQ_DOUBLE_CHECK=1` in `.env` to have Groq compare each sentence with its cited
+passage and remove the ones it does not support. This is off by default: it did not
+clearly improve any grade in testing, and it doubles the requests. A question uses one
+or two Groq requests without it and two to four with it.
 
 ## Run the tests
 
@@ -198,6 +204,20 @@ python scripts/evaluate_retrieval.py
 The report includes Hit@5, macro and micro Recall@5, mean reciprocal rank, and
 cross-company coverage. Detailed per-question rankings are saved beneath
 `evals/results/` for error analysis.
+
+## Results
+
+| Measure | Result |
+|---|---|
+| Search, 50 questions | 96% Hit@5, 0.738 MRR |
+| Answers, 25 questions | 16 correct, 8 partly correct, 1 failed |
+
+An AI model (Claude) graded the answers against the filing passages; no person has
+reviewed the grades. They were measured with the double-check on and before a later fix
+to the figure check, and a few of the questions were seen during development. Business
+questions did best (6 of 6 correct) and company comparisons worst (2 of 5). Every grade
+and reason is in
+[groq_answers_final_25_grades.md](evals/results/groq_answers_final_25_grades.md).
 
 ## Run the local web interface
 

@@ -40,6 +40,12 @@ def parse_args() -> argparse.Namespace:
         help="Run only this question ID; repeat for more. Use with --output and --markdown.",
     )
     parser.add_argument(
+        "--delay",
+        type=float,
+        default=0,
+        help="Seconds to wait between questions, to stay under hosted rate limits.",
+    )
+    parser.add_argument(
         "--fresh",
         action="store_true",
         help="Discard an existing checkpoint instead of resuming it.",
@@ -158,9 +164,11 @@ def main() -> int:
     pending = [question for question in questions if str(question["id"]) not in completed_ids]
     print(f"Completed: {len(outputs)}/{len(questions)} · Pending: {len(pending)}", flush=True)
 
-    for question in pending:
+    for index, question in enumerate(pending):
+        if index and args.delay > 0:
+            time.sleep(args.delay)
         position = next(
-            index for index, value in enumerate(questions, start=1)
+            number for number, value in enumerate(questions, start=1)
             if value["id"] == question["id"]
         )
         print(f"[{position}/{len(questions)}] {question['id']}: {question['question']}", flush=True)
@@ -193,6 +201,7 @@ def main() -> int:
                 "gold_chunk_ids": question["gold_chunk_ids"],
                 "mode": result.mode,
                 "model": result.model,
+                "verified": result.verified,
                 "answer": result.answer,
                 "sources": cited_sources,
                 "elapsed_seconds": round(time.perf_counter() - started, 3),

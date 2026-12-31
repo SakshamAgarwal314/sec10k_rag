@@ -119,7 +119,7 @@ function renderAnswer(data) {
   const modeLabel = modeLabels[data.mode] || "Grounded response";
   elements.answerMode.textContent =
     data.mode === "generated" && data.model
-      ? `${modeLabel} · ${data.model.split("/").pop()}`
+      ? `${modeLabel} · ${data.model.split("/").pop()}${data.verified ? " · double-checked" : ""}`
       : modeLabel;
   elements.answerText.textContent = data.answer;
   renderSources(data.sources);

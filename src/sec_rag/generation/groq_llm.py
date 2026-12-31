@@ -32,6 +32,13 @@ def groq_configured() -> bool:
     return bool(_api_key())
 
 
+def double_check_enabled() -> bool:
+    """The second check is optional because it did not raise the graded score."""
+
+    load_dotenv(PROJECT_ROOT / ".env")
+    return os.environ.get("GROQ_DOUBLE_CHECK", "").strip().lower() in {"1", "true"}
+
+
 def _retry_delay(response: requests.Response) -> float | None:
     try:
         delay = float(response.headers.get("retry-after", ""))
@@ -40,17 +47,24 @@ def _retry_delay(response: requests.Response) -> float | None:
     return delay if 0 <= delay <= MAX_RATE_LIMIT_WAIT_SECONDS else None
 
 
-def generate_with_groq(messages: list[dict[str, str]], max_new_tokens: int) -> str:
+def generate_with_groq(
+    messages: list[dict[str, str]],
+    max_new_tokens: int,
+    json_reply: bool = False,
+    reasoning_effort: str = "low",
+) -> str:
     """Return one complete response, waiting once for a short rate limit."""
 
     payload = {
         "model": DEFAULT_GROQ_MODEL,
         "messages": messages,
         "temperature": 0,
-        "reasoning_effort": "low",
+        "reasoning_effort": reasoning_effort,
         "include_reasoning": False,
         "max_completion_tokens": max_new_tokens + REASONING_TOKEN_ALLOWANCE,
     }
+    if json_reply:
+        payload["response_format"] = {"type": "json_object"}
     headers = {"Authorization": f"Bearer {_api_key()}"}
     try:
         response = requests.post(
