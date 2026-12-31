@@ -37,8 +37,8 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--max-new-tokens",
         type=int,
-        default=180,
-        help="Maximum generated answer length in model tokens (default: 180)",
+        default=300,
+        help="Maximum generated answer length in model tokens (default: 300)",
     )
     return parser.parse_args()
 
@@ -64,7 +64,7 @@ def main() -> int:
         "insufficient": "More data needed",
     }
     label = labels.get(result.mode, "Answer")
-    print(f"{label}:")
+    print(f"{label} ({result.model}):" if result.model else f"{label}:")
     print(result.answer)
     if not result.sources:
         return 0

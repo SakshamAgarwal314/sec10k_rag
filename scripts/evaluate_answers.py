@@ -26,13 +26,19 @@ DEFAULT_MARKDOWN_OUTPUT = PROJECT_ROOT / "evals" / "results" / "answer_outputs.m
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="Run the full local RAG pipeline for manual answer review."
+        description="Run the full RAG pipeline for manual answer review."
     )
     parser.add_argument("--question-bank", type=Path, default=DEFAULT_QUESTION_BANK)
     parser.add_argument("--output", type=Path, default=DEFAULT_JSON_OUTPUT)
     parser.add_argument("--markdown", type=Path, default=DEFAULT_MARKDOWN_OUTPUT)
     parser.add_argument("--top-k", type=int, default=4)
-    parser.add_argument("--max-new-tokens", type=int, default=180)
+    parser.add_argument("--max-new-tokens", type=int, default=300)
+    parser.add_argument(
+        "--id",
+        action="append",
+        dest="ids",
+        help="Run only this question ID; repeat for more. Use with --output and --markdown.",
+    )
     parser.add_argument(
         "--fresh",
         action="store_true",
@@ -141,6 +147,8 @@ def main() -> int:
 
     try:
         questions = _load_questions(args.question_bank.resolve())
+        if args.ids:
+            questions = [q for q in questions if q["id"] in args.ids]
         outputs = _load_checkpoint(args.output.resolve(), args.fresh)
     except (OSError, ValueError, json.JSONDecodeError) as exc:
         print(f"Error: {exc}", file=sys.stderr)
@@ -184,6 +192,7 @@ def main() -> int:
                 "difficulty": question["difficulty"],
                 "gold_chunk_ids": question["gold_chunk_ids"],
                 "mode": result.mode,
+                "model": result.model,
                 "answer": result.answer,
                 "sources": cited_sources,
                 "elapsed_seconds": round(time.perf_counter() - started, 3),

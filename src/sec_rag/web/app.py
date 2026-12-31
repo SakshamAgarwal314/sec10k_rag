@@ -15,7 +15,11 @@ from pydantic import BaseModel, Field
 from starlette.concurrency import run_in_threadpool
 
 from sec_rag.generation import AnswerError, answer_question
-from sec_rag.generation.local_llm import DEFAULT_GENERATION_MODEL
+from sec_rag.generation.groq_llm import DEFAULT_GROQ_MODEL, groq_configured
+from sec_rag.generation.local_llm import (
+    DEFAULT_GENERATION_MODEL,
+    DEFAULT_MAX_NEW_TOKENS,
+)
 from sec_rag.retrieval import RetrievalError, SearchResult, search
 from sec_rag.retrieval.embeddings import DEFAULT_MODEL
 
@@ -38,7 +42,7 @@ class SearchRequest(BaseModel):
 
 
 class AnswerRequest(SearchRequest):
-    max_new_tokens: int = Field(default=180, ge=1, le=500)
+    max_new_tokens: int = Field(default=DEFAULT_MAX_NEW_TOKENS, ge=1, le=500)
 
 
 app = FastAPI(
@@ -106,11 +110,12 @@ async def home() -> FileResponse:
 @app.get("/api/health")
 async def health() -> dict[str, Any]:
     filings = _available_filings()
+    use_groq = groq_configured()
     return {
         "status": "ready" if filings else "needs_index",
-        "local_only": True,
+        "local_only": not use_groq,
         "embedding_model": DEFAULT_MODEL,
-        "generation_model": DEFAULT_GENERATION_MODEL,
+        "generation_model": DEFAULT_GROQ_MODEL if use_groq else DEFAULT_GENERATION_MODEL,
         "filings": filings,
         "baseline": _baseline_summary(),
     }
@@ -163,5 +168,6 @@ async def ask(request: AnswerRequest) -> dict[str, Any]:
         "question": result.question,
         "answer": result.answer,
         "mode": result.mode,
+        "model": result.model,
         "sources": [_source_payload(source) for source in cited_sources],
     }

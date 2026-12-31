@@ -1,13 +1,18 @@
 # SEC 10-K Financial Research RAG
 
+[![Tests](https://github.com/SakshamAgarwal314/sec10k_rag/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/SakshamAgarwal314/sec10k_rag/actions/workflows/tests.yml)
+
 A RAG system for SEC 10-K filings, built because financial documents are a pain
-to dig through and I want to reduce that friction. [CURRENTLY IN PROGRESS AGAIN.. LOST ACCESS TO $100 FABLE 5 CREDITS :< ] 
+to dig through and I want to reduce that friction.
+
+**Status:** in active development. It currently covers Amazon and Microsoft; more
+companies are next.
 
 ## Current status
 
-Phase 5: local grounded answers. The project resolves a stock ticker to an SEC
+The project resolves a stock ticker to an SEC
 CIK, downloads and parses the latest 10-K, creates retrieval-ready chunks,
-searches them, and generates cited answers without a paid API.
+searches them, and generates cited answers with a free hosted model or a local one.
 
 ## Long-term goal
 
@@ -28,6 +33,13 @@ your name and email address:
 
 ```text
 SEC_USER_AGENT="Your Name your_email@example.com"
+```
+
+To use the stronger hosted answer model, also add a free key from
+[console.groq.com](https://console.groq.com):
+
+```text
+GROQ_API_KEY="your_key"
 ```
 
 The SEC asks automated clients to identify themselves. The local `.env` file is
@@ -143,9 +155,10 @@ filing URLs.
 
 ## Ask a grounded question
 
-Answer generation uses the local `Qwen/Qwen2.5-1.5B-Instruct` model. The first
-question downloads the model from Hugging Face; later questions load it from the
-local cache. Retrieved passages and questions are not sent to an external API.
+With `GROQ_API_KEY` set, answers come from `openai/gpt-oss-120b` on Groq, and your
+question and the retrieved passages are sent to Groq. Without a key, or if Groq is
+unavailable or rate limited, the local `Qwen/Qwen2.5-1.5B-Instruct` model is used
+and nothing leaves your machine. Its first use downloads it from Hugging Face.
 
 ```bash
 python scripts/ask_10k.py "What cybersecurity risks does Microsoft disclose?" \
@@ -155,10 +168,23 @@ python scripts/ask_10k.py "What cybersecurity risks does Microsoft disclose?" \
 You can repeat `--ticker` for a cross-company question or use `--year`, `--item`,
 `--top-k`, and `--max-new-tokens` to control retrieval and generation. Answers
 are restricted to the retrieved passages and use bracketed citations that map to
-the SEC sources printed below the answer. Generated answers must pass citation,
-question-relevance, source-support, and numeric-safety checks. When a generated
-answer does not pass those checks, the command returns directly extracted filing
-evidence with citations instead of presenting an unsupported synthesis.
+the SEC sources printed below the answer. Every sentence is checked against the
+passages it cites for wording, figures, names, and the right company. A rejected
+Groq answer is retried once; if no answer passes, the command quotes the filing.
+These are word-level checks, so they can miss a wrong relationship between terms
+that do appear in the passage. Questions about companies that are not indexed are
+declined.
+
+## Run the tests
+
+```bash
+pip install -r requirements-dev.txt
+ruff check .
+pytest
+```
+
+The tests need no API key, model download, or network. GitHub Actions runs both
+commands on every push.
 
 ## Evaluate retrieval
 
@@ -184,7 +210,6 @@ python scripts/run_web.py
 Open `http://127.0.0.1:8000` in a browser. Enter submits a question and
 Shift+Enter adds a new line. The interface presents a grounded answer followed
 by expandable citations, with ticker and section filters and links to the
-original SEC filings. The backend and models run locally; the interface does
-not send filing text or questions to a paid API.
+original SEC filings. Search runs locally; answers use Groq when a key is set.
 
 Interactive API documentation is available at `http://127.0.0.1:8000/docs`.

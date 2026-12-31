@@ -7,7 +7,7 @@ from typing import Any
 
 
 DEFAULT_GENERATION_MODEL = "Qwen/Qwen2.5-1.5B-Instruct"
-DEFAULT_MAX_NEW_TOKENS = 180
+DEFAULT_MAX_NEW_TOKENS = 300
 
 
 class LocalLLMError(RuntimeError):
